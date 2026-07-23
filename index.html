@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Петиция</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Rubik', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            background-color: #1a1a1a;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .bg-leona, .bg-trey {
+            position: fixed;
+            bottom: -20px;
+            width: 350px;
+            height: 500px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.3;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .bg-leona {
+            left: -50px;
+            background-image: url('https://twistedwonderland.wiki.gg/images/thumb/Leona_Kingscholar_%28Blazing_Jewel%29.png/800px-Leona_Kingscholar_%28Blazing_Jewel%29.png?4b6582');
+            background-position: bottom left;
+            filter: drop-shadow(0 0 30px rgba(255, 140, 0, 0.5));
+        }
+        .bg-trey {
+            right: -30px;
+            background-image: url('https://twistedwonderland.wiki.gg/images/thumb/Trey_Clover_%28Blazing_Jewel%29.png/800px-Trey_Clover_%28Blazing_Jewel%29.png?ba9941');
+            background-position: bottom right;
+            filter: drop-shadow(0 0 30px rgba(34, 197, 94, 0.5));
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(255, 140, 0, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(34, 197, 94, 0.15) 0%, transparent 50%),
+                linear-gradient(180deg, #1a1a1a 0%, #2d1f00 30%, #003d1f 70%, #1a1a1a 100%);
+            z-index: -1;
+        }
+        
+        .floating-emoji {
+            position: fixed;
+            font-size: 1.6em;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatEmoji 6s ease-in-out infinite;
+            opacity: 0.6;
+        }
+        .floating-emoji:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; }
+        .floating-emoji:nth-child(2) { top: 20%; right: 8%; animation-delay: 1s; }
+        .floating-emoji:nth-child(3) { top: 50%; left: 10%; animation-delay: 2s; }
+        .floating-emoji:nth-child(4) { top: 40%; right: 5%; animation-delay: 3s; }
+        .floating-emoji:nth-child(5) { top: 70%; left: 15%; animation-delay: 4s; }
+        .floating-emoji:nth-child(6) { top: 60%; right: 12%; animation-delay: 5s; }
+        
+        @keyframes floatEmoji {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(5deg); }
+            75% { transform: translateY(-10px) rotate(-5deg); }
+        }
+        
+        .container { 
+            max-width: 700px; 
+            margin: 0 auto; 
+            position: relative; 
+            z-index: 1; 
+        }
+        
+        .header {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0,0,0,0.9);
+            border-radius: 30px;
+            margin-bottom: 25px;
+            border: 4px solid #ff8c00;
+            box-shadow: 0 0 50px rgba(255, 140, 0, 0.4), inset 0 0 30px rgba(255, 140, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .header h1 {
+            font-size: 3em;
+            font-weight: 900;
+            color: #ff8c00;
+            text-shadow: 4px 4px 0 #22c55e, 0 0 30px rgba(255, 140, 0, 0.5);
+            line-height: 1.2;
+            animation: shake 3s ease infinite;
+            animation-play-state: paused;
+        }
+        .header h1:hover { animation-play-state: running; }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0); }
+            2% { transform: rotate(-3deg); }
+            4% { transform: rotate(3deg); }
+            6% { transform: rotate(0); }
+        }
+        .subtitle {
+            color: #22c55e;
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-top: 10px;
+            text-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+        }
+        .crown {
+            font-size: 4em;
+            animation: float 2s ease-in-out infinite;
+            display: inline-block;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .character-cards {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .char-card {
+            flex: 1;
+            background: rgba(0,0,0,0.9);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            border: 3px solid;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s;
+        }
+        .char-card:hover { transform: scale(1.05); }
+        .char-card.leona { border-color: #ff8c00; box-shadow: 0 0 30px rgba(255, 140, 0, 0.3); }
+        .char-card.trey { border-color: #22c55e; box-shadow: 0 0 30px rgba(34, 197, 94, 0.3); }
+        .char-card.lilia { border-color: #ff99cc; box-shadow: 0 0 30px rgba(255, 105, 180, 0.3); }
+        
+        .char-img {
+            width: 120px;
+            height: 150px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            margin: 0 auto 10px;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));
+        }
+        .char-img.leona-img {
+            background-image: url('https://twistedwonderland.wiki.gg/images/Leona_Kingscholar_Tsum.png');
+        }
+        .char-img.trey-img {
+            background-image: url('https://twistedwonderland.wiki.gg/images/Trey_Clover_Tsum.png');
+        }
+        .char-img.lilia-img {
+            background-image: url('https://twistedwonderland.wiki.gg/images/Lilia_Vanrouge_Tsum.png');
+        }
+        
+        .char-name {
+            font-weight: 900;
+            font-size: 1.2em;
+            margin-top: 5px;
+        }
+        .char-card.leona .char-name { color: #ff8c00; }
+        .char-card.trey .char-name { color: #22c55e; }
+        .char-card.lilia .char-name { color: #ff99cc; }
+        
+        .char-dorm {
+            font-size: 0.8em;
+            color: #aaa;
+            margin-top: 3px;
+        }
+        
+        .counter-box {
+            background: rgba(0,0,0,0.9);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            border: 3px solid #22c55e;
+            box-shadow: 0 0 40px rgba(34, 197, 94, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        .counter-number {
+            font-size: 4em;
+            font-weight: 900;
+            color: #ff8c00;
+            text-shadow: 0 0 20px rgba(255, 140, 0, 0.8);
+        }
+        .counter-label {
+            color: #22c55e;
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+        .progress-bar {
+            background: #333;
+            border-radius: 20px;
+            height: 25px;
+            margin-top: 10px;
+            overflow: hidden;
+            border: 2px solid #ff8c00;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #22c55e, #ff8c00);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 20px;
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.3);
+        }
+        .goal-text { color: #aaa; font-size: 0.9em; margin-top: 5px; }
+        
+        .form-box {
+            background: rgba(0,0,0,0.9);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 3px solid #ff8c00;
+            box-shadow: 0 0 50px rgba(255, 140, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        .form-box h2 {
+            color: #22c55e;
+            font-size: 1.8em;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
+        }
+        input, textarea {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 3px solid #333;
+            border-radius: 15px;
+            font-size: 1em;
+            font-family: 'Rubik', sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            transition: all 0.3s;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #ff8c00;
+            box-shadow: 0 0 25px rgba(255, 140, 0, 0.3);
+            background: #222;
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff8c00, #ffa500);
+            color: #000;
+            border: none;
+            padding: 18px;
+            font-size: 1.4em;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 900;
+            font-family: 'Rubik', sans-serif;
+            transition: all 0.3s;
+            box-shadow: 0 8px 0 #cc7000;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 12px 0 #cc7000; }
+        .btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #cc7000; }
+        .btn-secondary {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            box-shadow: 0 8px 0 #15803d;
+            margin-top: 10px;
+        }
+        .btn-secondary:hover { box-shadow: 0 12px 0 #15803d; }
+        .btn-secondary:active { box-shadow: 0 4px 0 #15803d; }
+        
+        .signatures-box {
+            background: rgba(0,0,0,0.9);
+            border-radius: 25px;
+            padding: 30px;
+            border: 3px solid #22c55e;
+            box-shadow: 0 0 40px rgba(34, 197, 94, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        .signatures-box h2 {
+            color: #ff8c00;
+            font-size: 1.8em;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(255, 140, 0, 0.4);
+        }
+        .signatures-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        .signatures-list::-webkit-scrollbar { width: 8px; }
+        .signatures-list::-webkit-scrollbar-track { background: #1a1a1a; border-radius: 10px; }
+        .signatures-list::-webkit-scrollbar-thumb { background: linear-gradient(#ff8c00, #22c55e); border-radius: 10px; }
+        
+        .sig-card {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 5px solid #ff8c00;
+            animation: slideIn 0.4s ease;
+            transition: transform 0.2s;
+        }
+        .sig-card:hover { transform: translateX(5px); }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .sig-name { color: #ff8c00; font-weight: 700; font-size: 1.1em; }
+        .sig-role { color: #22c55e; font-size: 0.85em; font-weight: 700; margin-top: 3px; }
+        .sig-wish { color: #ccc; margin-top: 10px; font-style: italic; line-height: 1.5; }
+        .sig-date { color: #666; font-size: 0.8em; margin-top: 8px; }
+        
+        .stars {
+            color: #ffd700;
+            font-size: 1.5em;
+            text-align: center;
+            margin: 10px 0;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+        
+        /* Боковая надпись - компактнее */
+        .side-text {
+            position: fixed;
+            left: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            color: rgba(255, 215, 0, 0.25);
+            font-size: 1.2em;
+            font-weight: 900;
+            letter-spacing: 2px;
+            z-index: 0;
+            pointer-events: none;
+            white-space: nowrap;
+            animation: swaySide 6s ease-in-out infinite;
+            text-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+        }
+        @keyframes swaySide {
+            0%, 100% { transform: translateY(-50%) rotate(0deg); }
+            25% { transform: translateY(-50%) rotate(1.5deg); }
+            75% { transform: translateY(-50%) rotate(-1.5deg); }
+        }
+        /* Нижняя надпись - компактнее */
+      .floating-bottom-text {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255, 140, 0, 0.8); 
+    font-size: 1.5em;              
+    font-weight: 700;
+    font-style: italic;
+    z-index: 0;
+    pointer-events: none;
+    animation: floatBottom 4s ease-in-out infinite;
+    text-shadow: 0 0 15px rgba(255, 140, 0, 0.8);
+}
+@keyframes floatBottom {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-10px); }
+}
+        }
+        @keyframes floatBottom {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+        
+        .footer {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            font-size: 0.9em;
+            background: rgba(0,0,0,0.9);
+            padding: 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+        }
+        .footer span { color: #ff8c00; font-weight: 700; }
+        .footer .trey { color: #22c55e; }
+        
+        /* Закреплённый отзыв */
+        .pinned-wrapper {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(8px);
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+        .pinned {
+            position: relative;
+            animation: glowPinned 2s ease-in-out infinite;
+        }
+        .pinned::before {
+            content: '📌 ЗАКРЕПЛЕНО';
+            position: absolute;
+            top: -12px;
+            right: 15px;
+            background: #ffd700;
+            color: #000;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+        @keyframes glowPinned {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.6); }
+        }
+        /* Бейдж и кнопка сворачивания */
+        .pinned-badge {
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(255, 215, 0, 0.6); }
+            50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(255, 215, 0, 1), 0 0 40px rgba(255, 215, 0, 0.5); }
+        }
+        .toggle-pinned-btn {
+            display: block;
+            width: 100%;
+            background: none;
+            border: none;
+            color: #ffd700;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.9em;
+            padding: 5px;
+            margin-top: 10px;
+            transition: color 0.3s;
+        }
+        .toggle-pinned-btn:hover { color: #fff; }
+        .pinned-content {
+            transition: max-height 0.4s ease, opacity 0.3s;
+            overflow: hidden;
+        }
+        .pinned-content.collapsed {
+            max-height: 0;
+            opacity: 0;
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2em; }
+            .counter-number { font-size: 3em; }
+            .character-cards { flex-direction: column; }
+            .bg-leona, .bg-trey { width: 200px; height: 300px; opacity: 0.2; }
+            .side-text { font-size: 0.9em; left: 2px; }
+            .floating-bottom-text { font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-leona"></div>
+    <div class="bg-trey"></div>
+    
+    <div class="floating-emoji">🦁</div>
+    <div class="floating-emoji">🍀</div>
+    <div class="floating-emoji">👑</div>
+    <div class="floating-emoji">💚</div>
+    <div class="floating-emoji">🧡</div>
+    <div class="floating-emoji">✨</div>
+
+<div class="side-text">
+    ЛИЛИЯ И ЕГО ЛИЧНОСТИ —<br>
+    МЫ ВАМ ОЧЕНЬ БЛАГОДАРНЫ.<br>
+    ПОЖАЛУЙСТА, ПЕРЕСТАНЬТЕ СПАМИТЬ<br>
+    В ОТЗЫВАХ! СПАСИБО.
+</div>
+    <div class="floating-bottom-text">надо было желать леоне побольше секса</div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="crown">👑</div>
+            <h1>ЛЕОНА И ТРЕЙ —<br>ебнутые на голову, честно</h1>
+            <p class="subtitle">ЯнСим от Яндере Дева сосет, поэтому мы придумали покруче 🌟</p>
+            <div class="stars">⭐ ⭐ ⭐ ⭐ ⭐</div>
+        </div>
+        
+        <div class="character-cards">
+            <div class="char-card leona">
+                <div class="char-img leona-img"></div>
+                <div class="char-name">🦁 Леона Кингсколар</div>
+                <div class="char-dorm">Местный авторитет</div>
+            </div>
+            <div class="char-card trey">
+                <div class="char-img trey-img"></div>
+                <div class="char-name">🍀 Трей Кловер</div>
+                <div class="char-dorm">Местный говнюк</div>
+            </div>
+            <div class="char-card lilia">
+                <div class="char-img lilia-img"></div>
+                <div class="char-name">🦇 Лилия</div>
+                <div class="char-dorm">Местный спамер 
+                    - оставил больше всех отзывов с левых аккаунтов!</div>
+            </div>
+        </div>
+        
+        <div class="counter-box">
+            <div class="counter-number" id="signCount">0</div>
+            <div class="counter-label">ФЛУДЕНЫШЕЙ ПОДПИСАЛИ ПЕТИЦИЮ</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="goal-text">Цель: <span id="goalDisplay">67</span> подписей | Спонсируй наш проект! 💰</p>
+        </div>
+        
+        <div class="form-box">
+            <h2>✍️ ПОДПИШИ ПЕТИЦИЮ</h2>
+            <p style="color:#aaa;text-align:center;margin-bottom:15px;">
+                Подпишите петицию на спонсирование нашего проекта<br>
+                <strong style="color:#ff8c00;">Леона и Трей — все прочтём, всем ответим!</strong>
+            </p>
+            <input type="text" id="nameInput" placeholder="Твоё имя (или роль)">
+            <input type="text" id="roleInput" placeholder="Кто ты? (фанат, спонсор)">
+            <textarea id="wishInput" placeholder="Твои пожелания проекту, идеи для игры, слова поддержки Леоне и Трею... Желательно только Леоне. Мы всё прочтём!"></textarea>
+            <button class="btn" onclick="signPetition()">🔥 ПОДПИСАТЬ ПЕТИЦИЮ 🔥</button>
+            <button class="btn btn-secondary" onclick="donateClick()">💚 СТАТЬ СПОНСОРОМ 💚</button>
+        </div>
+        
+        <div class="signatures-box">
+            <h2>📋 ПОДПИСАВШИЕСЯ ФЛУДЕНЫШИ</h2>
+            <p style="color:#aaa;text-align:center;margin-bottom:15px;">Всех читаем, всем отвечаем! 💯</p>
+
+            <div class="pinned-wrapper">
+                <div class="sig-card pinned" style="border-left: 5px solid #ffd700; background: #1a0f00; box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);">
+                    <div class="sig-name">👤 Господин товарищ депутат</div>
+                    <div class="sig-role">🎯 Mr. Important person</div>
+                    <div class="pinned-content" id="pinnedContent">
+                        <div class="sig-wish">💬 "Уважаемые коллеги и дорогие сограждане! Сегодня мы обязаны поддержать эту петицию, потому что за каждым её цифровым автографом стоит реальный человек с его законными требованиями. Наша прямая обязанность — не просто слушать, а слышать свой народ. Авторы инициативы затронули острую, наболевшую проблему, которую власть больше не имеет права игнорировать."</div>
+                        <div class="sig-date">📅 23.07.2026, 06:30:29</div>
+                        <div class="pinned-badge" style="margin-top: 10px; background: #ffd700; color: #000; display: inline-block; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.85em;">
+                            ⭐ Даже сам депутат Идия подписался!
+                        </div>
+                    </div>
+                    <button class="toggle-pinned-btn" onclick="togglePinned()">▲ Свернуть</button>
+                </div>
+            </div>
+
+            <div class="signatures-list" id="sigList">
+                <p style="color:#666;text-align:center;">Пока никто не подписал... Стань первым! 🥇</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            Сделано с любовью командой <span>ЛЕОНА</span> и <span class="trey">ТРЕЙ (морально)</span> 👑<br>
+            ЯнСим по пизже яндере дева | Time of obedience Flood | Все права защищены (а мы с Треем больше нет) © 2026
+        </div>
+    </div>
+
+    <script>
+        function togglePinned() {
+            const content = document.getElementById('pinnedContent');
+            const btn = document.querySelector('.toggle-pinned-btn');
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                btn.innerHTML = '▲ Свернуть';
+            } else {
+                content.classList.add('collapsed');
+                btn.innerHTML = '▼ Развернуть';
+            }
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue, serverTimestamp, set, get, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        
+        const firebaseConfig = {
+             apiKey: "AIzaSyDsPEXx6lbsVBI_nFG9HJy1eOBo0WYhUqg",
+  authDomain: "petition-c6eb9.firebaseapp.com",
+  databaseURL: "https://petition-c6eb9-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "petition-c6eb9",
+  storageBucket: "petition-c6eb9.firebasestorage.app",
+  messagingSenderId: "917618769996",
+  appId: "1:917618769996:web:78d155ea42f5244818b4e9",
+  measurementId: "G-9KCGVZSZ7Z"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        
+        const GOAL = 1000;
+        document.getElementById('goalDisplay').textContent = GOAL;
+        
+        const counterRef = ref(db, 'stats/signCount');
+        get(counterRef).then(snap => {
+            if (!snap.exists()) set(counterRef, 0);
+        });
+        
+        window.signPetition = function() {
+            const name = document.getElementById('nameInput').value.trim();
+            const role = document.getElementById('roleInput').value.trim();
+            const wish = document.getElementById('wishInput').value.trim();
+            
+            if (!name || !role) {
+                alert('⚠️ Заполни хотя бы имя и роль, бро! Леона и Трей ждут!');
+                return;
+            }
+            
+            runTransaction(counterRef, (count) => (count || 0) + 1);
+            
+            push(ref(db, 'signatures'), {
+                name: name,
+                role: role,
+                wish: wish || 'Просто зашёл поддержать легенд 👑🦁🍀',
+                timestamp: serverTimestamp()
+            });
+            
+            document.getElementById('nameInput').value = '';
+            document.getElementById('roleInput').value = '';
+            document.getElementById('wishInput').value = '';
+            
+            const btn = document.querySelector('.btn');
+            btn.textContent = '✅ ПОДПИСАНО! ЛЕОНА И ТРЕЙ ДОВОЛЬНЫ!';
+            btn.style.background = 'linear-gradient(135deg, #22c55e, #16a34a)';
+            setTimeout(() => {
+                btn.textContent = '🔥 ПОДПИСАТЬ ПЕТИЦИЮ 🔥';
+                btn.style.background = 'linear-gradient(135deg, #ff8c00, #ffa500)';
+            }, 2000);
+        };
+        
+        window.donateClick = function() {
+            alert('💚 Спасибо за желание спонсировать!\n\nПока это демо-режим, но скоро (никогда) тут будет ссылка на Patreon/Boosty!\n\nА пока — подпиши петицию, Леона и Трей это оценят! 🦁🍀');
+        };
+        
+        onValue(counterRef, (snap) => {
+            const count = snap.val() || 0;
+            document.getElementById('signCount').textContent = count;
+            const percent = Math.min((count / GOAL) * 100, 100);
+            document.getElementById('progressFill').style.width = percent + '%';
+        });
+        
+        onValue(ref(db, 'signatures'), (snap) => {
+            const container = document.getElementById('sigList');
+            const data = snap.val();
+            
+            if (!data) {
+                container.innerHTML = '<p style="color:#666;text-align:center;">Пока никто не подписал... Стань первым! 🥇</p>';
+                return;
+            }
+            
+            const sigs = Object.entries(data).reverse();
+            container.innerHTML = sigs.map(([id, s]) => {
+                const date = s.timestamp ? new Date(s.timestamp).toLocaleString('ru-RU') : 'только что';
+                const safeName = escapeHTML(s.name);
+                const safeRole = escapeHTML(s.role);
+                const safeWish = escapeHTML(s.wish || '');
+                return `
+                    <div class="sig-card">
+                        <div class="sig-name">👤 ${safeName}</div>
+                        <div class="sig-role">🎯 ${safeRole}</div>
+                        ${safeWish ? `<div class="sig-wish">💬 "${safeWish}"</div>` : ''}
+                        <div class="sig-date">📅 ${date}</div>
+                    </div>
+                `;
+            }).join('');
+        });
+        
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+        
+        document.getElementById('wishInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault();
+                signPetition();
+            }
+        });
+    </script>
+</body>
+</html>
